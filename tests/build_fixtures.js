@@ -1,9 +1,12 @@
 // Entirely synthetic; no personal or client assets. Fonts installed by CI.
 const P=require('pptxgenjs'),fs=require('fs'),path=require('path');
-// Test-only mitigation: never enable parsers for untrusted/unsupported image types.
+// Keep the parser restricted to the generated PNG even with the patched dependency.
 const imageSize=require('image-size');
 imageSize.disableTypes(imageSize.types.filter(t=>t!=='png'));
 const out=process.argv[2];if(!out)throw Error('Output directory required');
+const syntheticImage=path.join(out,'synthetic.png');
+const dimensions=imageSize.imageSize(fs.readFileSync(syntheticImage));
+if(dimensions.type!=='png'||dimensions.width!==160||dimensions.height!==90)throw Error('Unexpected synthetic PNG dimensions or type');
 async function build(name,w,h,vertical){
  const p=new P();p.defineLayout({name:'TEST',width:w,height:h});p.layout='TEST';p.author='Synthetic CI';p.title=name;
  p.theme={headFontFace:'Noto Sans CJK SC',bodyFontFace:'Noto Sans CJK SC',lang:'zh-CN'};
@@ -20,7 +23,7 @@ async function build(name,w,h,vertical){
  else text(s,'真实箭头与可编辑文字；不以整页图片替代。',.7,4.1,w-1.4,.9,20);
  s=slide('数据与素材均可追溯');
  s.addChart(p.ChartType.bar,[{name:'模拟完成次数',labels:['A','B'],values:[6,8]}],{x:.7,y:1.7,w:w-1.4,h:vertical?3.1:2.4,barDir:'col',showLegend:false,showValue:true,dataLabelPosition:'outEnd',valAxisMinVal:0,valAxisMaxVal:10,valAxisMajorUnit:2,chartColors:[accent],catAxisLabelFontFace:font,valAxisLabelFontFace:font,catAxisLabelFontSize:13,valAxisLabelFontSize:12});
- s.addImage({path:path.join(out,'synthetic.png'),x:.8,y:vertical?5.1:4.5,w:2,h:1.125});
+ s.addImage({path:syntheticImage,x:.8,y:vertical?5.1:4.5,w:2,h:1.125});
  text(s,'图像：程序生成的色块\n数据：6 与 8 次，仅为模拟',3.2,vertical?5.1:4.5,w-3.8,1.1,17);
  s=slide('建议先验证，再推广');
  const rows=[['编号','规则','状态'],...Array.from({length:5},(_,i)=>[`R0${i+1}`,['数据源可用','异常可恢复','权限需校验','状态可追踪','结果可复核'][i],'模拟规划'])];

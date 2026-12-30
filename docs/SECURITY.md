@@ -8,11 +8,11 @@
 
 ## Dependency audit
 
-`python scripts/audit_dependencies.py` runs the current npm advisory scan. Unrecognized high/critical findings block CI. An exception must match the exact advisory URL, package/version, development-only scope and approval/expiry dates. Exceptions last at most 31 days and expire closed. The repository starts with no exceptions; add one only after owner approval, in a PR with a documented mitigation.
+`python scripts/audit_dependencies.py` runs the current npm advisory scan. Unrecognized high/critical findings block CI. An exception must match the exact advisory URL, package/version, development-only scope and approval/expiry dates. Exceptions last at most 31 days and expire closed. There are no active exceptions. Add one only after owner approval, in a PR with a documented mitigation.
 
-Initial scan found [ICNS parser denial of service](https://github.com/advisories/GHSA-w3rx-r6r6-pgpr) and [JXL/HEIF parser denial of service](https://github.com/advisories/GHSA-5p2g-fcmc-qvqq) in `image-size`, inherited by the PptxGenJS test dependency. At setup there was no patched published version. Do not run `npm audit fix --force` blindly: its proposed downgrade is not an appropriate migration.
+Initial scan found [ICNS parser denial of service](https://github.com/advisories/GHSA-w3rx-r6r6-pgpr) and [JXL/HEIF parser denial of service](https://github.com/advisories/GHSA-5p2g-fcmc-qvqq) in `image-size`, inherited by the PptxGenJS test dependency. At initial setup no patched release was available. On 2026-12-30 npm audit reported both advisories affecting releases through 2.0.2; the fixture dependency was pinned to 2.4.0 and the transitive PptxGenJS dependency overridden to the same exact version. A clean npm install and current advisory scan report zero vulnerabilities. Do not run `npm audit fix --force` blindly: downgrading PptxGenJS is unnecessary.
 
-The fixture generator disables every image parser except PNG, only consumes a program-generated PNG, and runs with a timeout. These mitigations reduce this test exposure but do not mean the dependency itself is patched. The owner approved exactly these two advisories for test-only image-size 1.2.1 from 2026-09-14 through 2026-10-14. New advisories, changed versions and expired exceptions still fail. Release creation reruns the live audit, so an old successful CI cannot bypass expiration or newly disclosed findings.
+The fixture generator still disables all non-PNG parsers and validates the dimensions of the generated PNG; integration runs with a timeout. The earlier two test-only exceptions for image-size 1.2.1 expired on 2026-10-14 and have been removed after confirming the patched version. New unapproved high or critical advisories and expired exceptions still fail. Release creation reruns the live audit.
 
 ## Administration
 
